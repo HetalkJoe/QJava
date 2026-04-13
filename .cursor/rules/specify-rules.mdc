@@ -1,0 +1,34 @@
+﻿---
+description: Project Development Guidelines
+globs: ["**/*"]
+alwaysApply: true
+---
+# QJava Development Guidelines
+
+Auto-generated from all feature plans. Last updated: 2026-04-13
+
+## Active Technologies
+
+- Java 11 (Android compatible subset), minSdk 28 (Android 9.0), targetSdk 34 (Android 14) + Retrofit 2.9+, OkHttp 4.12+, RxJava 3.1+, RxAndroid 3.0+, Room 2.6+, Glide 4.16+, Gson 2.10+, SwipeRefreshLayout 1.1+ (001-qmovie-app)
+
+## Project Structure
+
+```text
+src/
+tests/
+```
+
+## Commands
+
+# Add commands for Java 11 (Android compatible subset), minSdk 28 (Android 9.0), targetSdk 34 (Android 14)
+
+## Code Style
+
+Java 11 (Android compatible subset), minSdk 28 (Android 9.0), targetSdk 34 (Android 14): Follow standard conventions
+
+## Recent Changes
+
+- 001-qmovie-app: Added Java 11 (Android compatible subset), minSdk 28 (Android 9.0), targetSdk 34 (Android 14) + Retrofit 2.9+, OkHttp 4.12+, RxJava 3.1+, RxAndroid 3.0+, Room 2.6+, Glide 4.16+, Gson 2.10+, SwipeRefreshLayout 1.1+
+
+<!-- MANUAL ADDITIONS START -->
+<!-- MANUAL ADDITIONS END -->

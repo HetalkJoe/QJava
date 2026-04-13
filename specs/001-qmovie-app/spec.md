@@ -77,11 +77,19 @@ A user navigates to the favorites tab and sees all movies they have previously m
 
 ### Edge Cases
 
-- What happens when the TMDB API rate limit is exceeded? The app should display a user-friendly message and allow retry.
+- What happens when the TMDB API rate limit is exceeded? The app displays a user-friendly error message with a manual retry button. No automatic retry is attempted.
 - What happens when the device loses connectivity mid-request? In-progress requests should fail gracefully with an error state, not crash.
 - What happens when a movie has no poster image? A placeholder image should be shown.
 - What happens when the user rapidly taps between movies? Previous detail screen data loads should be cancelled to prevent data from wrong movies appearing.
 - What happens when the local database is corrupted or inaccessible? The favorites feature should degrade gracefully with an error message.
+
+## Clarifications
+
+### Session 2026-04-13
+
+- Q: When TMDB API returns errors (429 rate limit, 5xx), what retry strategy should the app use? → A: No automatic retry. Display a user-friendly error message with a manual refresh/retry button.
+- Q: Should the local favorites database have a capacity limit? → A: Yes, limit to 500 movies. When the limit is reached, inform the user and prevent adding more until existing favorites are removed.
+- Q: How long should cached data be retained and what happens when cache expires? → A: Cache expires after 24 hours. After expiration, prioritize loading from network. If network is unavailable, display stale cache data with a visible "data may be outdated" indicator.
 
 ## Requirements *(mandatory)*
 
@@ -97,12 +105,13 @@ A user navigates to the favorites tab and sees all movies they have previously m
 - **FR-008**: System MUST fetch movie details, cast, and similar movies in parallel on the detail screen
 - **FR-009**: System MUST handle partial failures on the detail screen gracefully (one request failing does not block others)
 - **FR-010**: System MUST allow users to mark/unmark movies as favorites from the detail screen
-- **FR-011**: System MUST persist favorite movies in a local database that survives app restarts
+- **FR-011**: System MUST persist favorite movies in a local database that survives app restarts, with a maximum capacity of 500 favorites
+- **FR-018**: System MUST inform the user when the 500-favorite limit is reached and prevent adding more until existing favorites are removed
 - **FR-012**: System MUST display the favorites list with real-time updates when favorites change
 - **FR-013**: System MUST support swipe-to-delete for removing favorites
 - **FR-014**: System MUST display appropriate loading indicators during network requests
 - **FR-015**: System MUST display meaningful error messages when network requests fail
-- **FR-016**: System MUST provide offline caching so previously loaded data is available without connectivity
+- **FR-016**: System MUST provide offline caching with a 24-hour expiration policy. After expiration, the system prioritizes network loading; if the network is unavailable, stale cached data is displayed with a visible "data may be outdated" indicator
 - **FR-017**: System MUST properly cancel all asynchronous operations when their associated screen is destroyed
 
 ### Key Entities
