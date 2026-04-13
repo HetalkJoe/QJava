@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="80dp"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:gravity="center_horizontal"
+    android:layout_marginEnd="@dimen/item_spacing">
+
+    <ImageView
+        android:id="@+id/iv_cast_avatar"
+        android:layout_width="@dimen/cast_avatar_size"
+        android:layout_height="@dimen/cast_avatar_size"
+        android:scaleType="centerCrop"
+        android:background="@color/divider" />
+
+    <TextView
+        android:id="@+id/tv_cast_name"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:gravity="center"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:textSize="@dimen/text_caption"
+        android:textColor="@color/textPrimary" />
+
+    <TextView
+        android:id="@+id/tv_cast_character"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:textSize="@dimen/text_overline"
+        android:textColor="@color/textSecondary" />
+</LinearLayout>

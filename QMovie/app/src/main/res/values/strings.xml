@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">QMovie</string>
+    <string name="tab_home">首页</string>
+    <string name="tab_search">搜索</string>
+    <string name="tab_favorite">收藏</string>
+    <string name="search_hint">搜索电影...</string>
+    <string name="error_network">网络连接失败，请检查网络后重试</string>
+    <string name="error_api_key">API Key 无效</string>
+    <string name="error_server">服务器错误，请稍后重试</string>
+    <string name="error_not_found">未找到</string>
+    <string name="error_rate_limit">请求过于频繁，请稍后重试</string>
+    <string name="retry">点击重试</string>
+    <string name="no_movies">暂无热映影片</string>
+    <string name="no_search_results">未找到相关影片</string>
+    <string name="search_initial_hint">输入关键词搜索电影</string>
+    <string name="no_favorites">还没有收藏影片</string>
+    <string name="go_home">去首页看看</string>
+    <string name="favorite_limit_reached">已达 500 部收藏上限，请先删除部分收藏</string>
+    <string name="detail_title">电影详情</string>
+    <string name="section_cast">演员</string>
+    <string name="section_similar">相似影片</string>
+    <string name="cast_load_failed">演员信息加载失败</string>
+    <string name="similar_load_failed">相似影片加载失败</string>
+    <string name="data_may_be_outdated">数据可能已过期，请联网刷新</string>
+    <string name="expand">展开</string>
+    <string name="collapse">收起</string>
+</resources>

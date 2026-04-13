@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorPrimary">#00695C</color>
+    <color name="colorPrimaryDark">#004D40</color>
+    <color name="colorPrimaryLight">#B2DFDB</color>
+    <color name="colorAccent">#00BFA5</color>
+    <color name="background">#FAFAFA</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="textPrimary">#212121</color>
+    <color name="textSecondary">#757575</color>
+    <color name="divider">#E0E0E0</color>
+    <color name="error">#D32F2F</color>
+    <color name="favorited">#00BFA5</color>
+    <color name="unfavorited">#BDBDBD</color>
+    <color name="ratingHigh">#00695C</color>
+    <color name="ratingMedium">#757575</color>
+    <color name="ratingLow">#D32F2F</color>
+    <color name="searchBarBg">#B2DFDB</color>
+    <color name="bottomNavBg">#FFFFFF</color>
+    <color name="bottomNavUnselected">#757575</color>
+    <color name="white">#FFFFFF</color>
+    <color name="swipeDeleteBg">#D32F2F</color>
+</resources>

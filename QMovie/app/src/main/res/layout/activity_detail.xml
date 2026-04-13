@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/background">
+
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar_detail"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/toolbar_height"
+        android:background="@color/colorPrimary"
+        android:elevation="0dp"
+        app:titleTextColor="@color/white"
+        app:navigationIcon="?attr/homeAsUpIndicator"
+        app:title="@string/detail_title" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+    <ScrollView
+        android:id="@+id/scroll_view"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <ImageView
+                android:id="@+id/iv_poster_large"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/poster_large_height"
+                android:scaleType="centerCrop"
+                android:background="@color/colorPrimaryLight" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/page_margin">
+
+                <TextView
+                    android:id="@+id/tv_detail_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textSize="@dimen/text_h2"
+                    android:textColor="@color/textPrimary"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tv_detail_rating"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textSize="@dimen/text_caption"
+                        android:textColor="@color/colorPrimary" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="  |  "
+                        android:textSize="@dimen/text_caption"
+                        android:textColor="@color/textSecondary" />
+
+                    <TextView
+                        android:id="@+id/tv_detail_date"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textSize="@dimen/text_caption"
+                        android:textColor="@color/textSecondary" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tv_overview"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/item_spacing"
+                    android:textSize="@dimen/text_body"
+                    android:textColor="@color/textPrimary"
+                    android:maxLines="5"
+                    android:ellipsize="end" />
+
+                <TextView
+                    android:id="@+id/tv_expand"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/expand"
+                    android:textSize="@dimen/text_caption"
+                    android:textColor="@color/colorPrimary"
+                    android:padding="4dp"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/divider_height"
+                android:background="@color/divider" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/section_cast"
+                android:textSize="@dimen/text_overline"
+                android:textColor="@color/textSecondary"
+                android:textAllCaps="true"
+                android:paddingStart="@dimen/page_margin"
+                android:paddingTop="@dimen/page_margin"
+                android:paddingBottom="@dimen/item_spacing" />
+
+            <TextView
+                android:id="@+id/tv_cast_error"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/cast_load_failed"
+                android:textSize="@dimen/text_caption"
+                android:textColor="@color/textSecondary"
+                android:gravity="center"
+                android:padding="@dimen/page_margin"
+                android:visibility="gone" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rv_cast"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="@dimen/page_margin"
+                android:clipToPadding="false" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/divider_height"
+                android:layout_marginTop="@dimen/item_spacing"
+                android:background="@color/divider" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/section_similar"
+                android:textSize="@dimen/text_overline"
+                android:textColor="@color/textSecondary"
+                android:textAllCaps="true"
+                android:paddingStart="@dimen/page_margin"
+                android:paddingTop="@dimen/page_margin"
+                android:paddingBottom="@dimen/item_spacing" />
+
+            <TextView
+                android:id="@+id/tv_similar_error"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/similar_load_failed"
+                android:textSize="@dimen/text_caption"
+                android:textColor="@color/textSecondary"
+                android:gravity="center"
+                android:padding="@dimen/page_margin"
+                android:visibility="gone" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rv_similar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="@dimen/page_margin"
+                android:paddingBottom="@dimen/page_margin"
+                android:clipToPadding="false" />
+        </LinearLayout>
+    </ScrollView>
+
+    <ProgressBar
+        android:id="@+id/progress_detail"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:indeterminateTint="@color/colorAccent" />
+
+    <LinearLayout
+        android:id="@+id/layout_detail_error"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <ImageView
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:src="@android:drawable/ic_dialog_alert"
+            android:tint="@color/textSecondary" />
+
+        <TextView
+            android:id="@+id/tv_detail_error_msg"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/item_spacing"
+            android:textSize="@dimen/text_body"
+            android:textColor="@color/textPrimary" />
+
+        <TextView
+            android:id="@+id/tv_detail_retry"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/item_spacing"
+            android:text="@string/retry"
+            android:textColor="@color/colorPrimary"
+            android:textSize="@dimen/text_body"
+            android:padding="@dimen/item_spacing" />
+    </LinearLayout>
+
+</FrameLayout>
+
+</LinearLayout>

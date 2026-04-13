@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="@dimen/similar_poster_width"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:layout_marginEnd="@dimen/item_spacing">
+
+    <ImageView
+        android:id="@+id/iv_similar_poster"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/similar_poster_height"
+        android:scaleType="centerCrop"
+        android:background="@color/colorPrimaryLight" />
+
+    <TextView
+        android:id="@+id/tv_similar_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:gravity="center"
+        android:maxLines="2"
+        android:ellipsize="end"
+        android:textSize="@dimen/text_caption"
+        android:textColor="@color/textPrimary" />
+</LinearLayout>

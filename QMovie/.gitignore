@@ -1,0 +1,38 @@
+# Android / Java
+*.iml
+.gradle/
+/local.properties
+/.idea/
+.DS_Store
+/build/
+/captures
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.dex
+*.class
+*.jar
+*.log
+*.tmp
+*.bak
+
+# App module
+/app/build/
+/app/release/
+
+# Gradle
+gradle-app.setting
+!gradle-wrapper.jar
+.gradletasknamecache
+
+# IDE
+.idea/
+*.swp
+*.swo
+*~
+Thumbs.db
+
+# Environment
+.env*
+local.properties
