@@ -14,6 +14,8 @@ public class ApiKeyInterceptor implements Interceptor {
         Request original = chain.request();
         HttpUrl url = original.url().newBuilder()
                 .addQueryParameter("api_key", BuildConfig.TMDB_API_KEY)
+                .addQueryParameter("language", "zh-CN")
+                .addQueryParameter("region", "CN")
                 .build();
         Request request = original.newBuilder().url(url).build();
         return chain.proceed(request);
