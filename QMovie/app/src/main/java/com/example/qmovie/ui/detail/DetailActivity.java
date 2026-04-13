@@ -3,6 +3,7 @@ package com.example.qmovie.ui.detail;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.Toast;
@@ -101,6 +102,12 @@ public class DetailActivity extends AppCompatActivity {
         viewModel.getSimilarLoadFailed().observe(this, failed -> binding.tvSimilarError.setVisibility(failed ? View.VISIBLE : View.GONE));
 
         viewModel.getIsFavorited().observe(this, fav -> {
+            if (favoriteMenuItem != null) {
+                favoriteMenuItem.setIcon(fav
+                        ? android.R.drawable.btn_star_big_on
+                        : android.R.drawable.btn_star_big_off);
+                favoriteMenuItem.setTitle(fav ? "取消收藏" : "收藏");
+            }
         });
 
         viewModel.getFavoriteError().observe(this, error -> {
@@ -141,6 +148,27 @@ public class DetailActivity extends AppCompatActivity {
                 .placeholder(R.color.colorPrimaryLight)
                 .error(R.color.colorPrimaryLight)
                 .into(binding.ivPosterLarge);
+    }
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        getMenuInflater().inflate(R.menu.menu_detail, menu);
+        favoriteMenuItem = menu.findItem(R.id.action_favorite);
+        Boolean fav = viewModel.getIsFavorited().getValue();
+        if (fav != null && fav) {
+            favoriteMenuItem.setIcon(android.R.drawable.btn_star_big_on);
+            favoriteMenuItem.setTitle("取消收藏");
+        }
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        if (item.getItemId() == R.id.action_favorite) {
+            viewModel.toggleFavorite();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
     }
 
     @Override
