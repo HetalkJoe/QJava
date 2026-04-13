@@ -14,6 +14,10 @@ import io.reactivex.rxjava3.core.Flowable;
 import io.reactivex.rxjava3.core.Single;
 import java.util.List;
 
+/**
+ * 数据仓库层：统一管理远程 API 和本地数据库的数据访问。
+ * ViewModel 只与 Repository 交互，不直接接触 ApiService 或 Dao。
+ */
 public class MovieRepository {
 
     private static volatile MovieRepository instance;
@@ -38,6 +42,7 @@ public class MovieRepository {
         return instance;
     }
 
+    /** 获取正在热映的影片列表，DTO → Domain 转换在 Mapper 中完成 */
     public Single<List<Movie>> getNowPlaying(int page) {
         return apiService.getNowPlaying(page)
                 .map(response -> MovieMapper.toDomainList(response.getResults()));
@@ -63,6 +68,10 @@ public class MovieRepository {
                 .map(response -> MovieMapper.toDomainList(response.getResults()));
     }
 
+    /**
+     * 添加收藏：先检查数量是否达到上限（500），未达上限才执行插入。
+     * flatMapCompletable 将 Single<Integer> 的结果转为 Completable 的后续操作。
+     */
     public Completable addFavorite(Movie movie) {
         return favoriteDao.getCount()
                 .flatMapCompletable(count -> {
@@ -84,10 +93,12 @@ public class MovieRepository {
         return favoriteDao.deleteByMovieId(movieId);
     }
 
+    /** 返回 Flowable 实现收藏列表的实时观察：数据库变更时自动推送新列表 */
     public Flowable<List<FavoriteMovie>> getAllFavorites() {
         return favoriteDao.getAllFavorites();
     }
 
+    /** Maybe → defaultIfEmpty：数据库无记录时 Maybe 为空，defaultIfEmpty 兜底返回 false */
     public Single<Boolean> isFavorited(int movieId) {
         return favoriteDao.getFavoriteById(movieId)
                 .map(fav -> true)

@@ -12,6 +12,11 @@ import io.reactivex.rxjava3.subjects.PublishSubject;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
+/**
+ * 搜索页 ViewModel：使用 RxJava 的 PublishSubject 构建响应式搜索管道。
+ * 用户输入 → debounce 300ms 防抖 → filter 过滤空串 → distinctUntilChanged 去重
+ * → switchMap 发起请求（自动取消上一个未完成的请求）
+ */
 public class SearchViewModel extends BaseViewModel {
 
     private final MovieRepository repository = MovieRepository.getInstance();
@@ -31,6 +36,7 @@ public class SearchViewModel extends BaseViewModel {
         return isInitialState;
     }
 
+    /** EditText 每次文字变化都推入 Subject，由 RxJava 管道处理节流和去重 */
     public void onSearchTextChanged(String text) {
         searchSubject.onNext(text);
     }
@@ -42,9 +48,10 @@ public class SearchViewModel extends BaseViewModel {
 
     private void setupSearchPipeline() {
         addDisposable(searchSubject
-                .debounce(300, TimeUnit.MILLISECONDS)
+                .debounce(300, TimeUnit.MILLISECONDS)          // 300ms 内无新输入才发起请求
                 .filter(query -> {
                     if (query.trim().isEmpty()) {
+                        // 输入为空时回到初始状态，在主线程更新 LiveData
                         new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
                             isInitialState.setValue(true);
                             searchResults.setValue(null);
@@ -53,8 +60,8 @@ public class SearchViewModel extends BaseViewModel {
                     }
                     return true;
                 })
-                .distinctUntilChanged()
-                .switchMapSingle(query -> {
+                .distinctUntilChanged()                        // 内容没变就不重复搜索
+                .switchMapSingle(query -> {                    // switchMap 自动取消上一个搜索请求
                     new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
                         isInitialState.setValue(false);
                         searchResults.setValue(Resource.loading());

@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
+import android.widget.TextView;
 import android.widget.Toast;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
@@ -26,7 +27,7 @@ public class DetailActivity extends AppCompatActivity {
     private CastAdapter castAdapter;
     private SimilarMovieAdapter similarAdapter;
     private boolean overviewExpanded = false;
-    private MenuItem favoriteMenuItem;
+    private TextView tvFavorite;
 
     public static void start(Context context, int movieId) {
         Intent intent = new Intent(context, DetailActivity.class);
@@ -72,6 +73,7 @@ public class DetailActivity extends AppCompatActivity {
     }
 
     private void observeData() {
+        // 监听影片详情加载状态，切换 loading / 内容 / 错误视图
         viewModel.getMovieDetail().observe(this, resource -> {
             switch (resource.getStatus()) {
                 case LOADING:
@@ -101,15 +103,10 @@ public class DetailActivity extends AppCompatActivity {
         viewModel.getCastLoadFailed().observe(this, failed -> binding.tvCastError.setVisibility(failed ? View.VISIBLE : View.GONE));
         viewModel.getSimilarLoadFailed().observe(this, failed -> binding.tvSimilarError.setVisibility(failed ? View.VISIBLE : View.GONE));
 
-        viewModel.getIsFavorited().observe(this, fav -> {
-            if (favoriteMenuItem != null) {
-                favoriteMenuItem.setIcon(fav
-                        ? android.R.drawable.btn_star_big_on
-                        : android.R.drawable.btn_star_big_off);
-                favoriteMenuItem.setTitle(fav ? "取消收藏" : "收藏");
-            }
-        });
+        // 收藏状态变化时更新 Toolbar 上的文字按钮
+        viewModel.getIsFavorited().observe(this, fav -> updateFavoriteButton(fav));
 
+        // 收藏操作失败时弹出提示
         viewModel.getFavoriteError().observe(this, error -> {
             if (error == null) return;
             if ("LIMIT_REACHED".equals(error)) {
@@ -124,11 +121,17 @@ public class DetailActivity extends AppCompatActivity {
             if (movieId != -1) viewModel.loadMovieDetail(movieId);
         });
 
+        // 简介展开/收起
         binding.tvExpand.setOnClickListener(v -> {
             overviewExpanded = !overviewExpanded;
             binding.tvOverview.setMaxLines(overviewExpanded ? Integer.MAX_VALUE : 5);
             binding.tvExpand.setText(overviewExpanded ? R.string.collapse : R.string.expand);
         });
+    }
+
+    private void updateFavoriteButton(boolean fav) {
+        if (tvFavorite == null) return;
+        tvFavorite.setText(fav ? "★ 已收藏" : "☆ 收藏");
     }
 
     private void bindMovieData(com.example.qmovie.data.model.Movie movie) {
@@ -137,6 +140,7 @@ public class DetailActivity extends AppCompatActivity {
         binding.tvDetailDate.setText(movie.getReleaseDate() != null ? movie.getReleaseDate() : "");
         binding.tvOverview.setText(movie.getOverview());
 
+        // 简介超过5行时显示「展开」按钮
         binding.tvOverview.post(() -> {
             if (binding.tvOverview.getLineCount() > 5) {
                 binding.tvExpand.setVisibility(View.VISIBLE);
@@ -153,22 +157,16 @@ public class DetailActivity extends AppCompatActivity {
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.menu_detail, menu);
-        favoriteMenuItem = menu.findItem(R.id.action_favorite);
-        Boolean fav = viewModel.getIsFavorited().getValue();
-        if (fav != null && fav) {
-            favoriteMenuItem.setIcon(android.R.drawable.btn_star_big_on);
-            favoriteMenuItem.setTitle("取消收藏");
+        MenuItem item = menu.findItem(R.id.action_favorite);
+        View actionView = item.getActionView();
+        if (actionView != null) {
+            tvFavorite = actionView.findViewById(R.id.tv_action_favorite);
+            tvFavorite.setOnClickListener(v -> viewModel.toggleFavorite());
+            // 菜单创建时同步当前收藏状态
+            Boolean fav = viewModel.getIsFavorited().getValue();
+            updateFavoriteButton(fav != null && fav);
         }
         return true;
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == R.id.action_favorite) {
-            viewModel.toggleFavorite();
-            return true;
-        }
-        return super.onOptionsItemSelected(item);
     }
 
     @Override
