@@ -4,10 +4,9 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import com.example.qmovie.data.model.Movie;
 import com.example.qmovie.data.repository.MovieRepository;
+import com.example.qmovie.rx.RxSchedulers;
 import com.example.qmovie.ui.base.BaseViewModel;
 import com.example.qmovie.util.Resource;
-import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
-import io.reactivex.rxjava3.schedulers.Schedulers;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -63,8 +62,7 @@ public class HomeViewModel extends BaseViewModel {
 
     private void fetchPage(int page, boolean isLoadMore) {
         addDisposable(repository.getNowPlaying(page)
-                .subscribeOn(Schedulers.io())
-                .observeOn(AndroidSchedulers.mainThread())
+                .compose(RxSchedulers.applySingleIO())
                 .subscribe(
                         movies -> {
                             allMovies.addAll(movies);

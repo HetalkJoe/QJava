@@ -4,6 +4,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import com.example.qmovie.data.model.Movie;
 import com.example.qmovie.data.repository.MovieRepository;
+import com.example.qmovie.rx.RxSchedulers;
 import com.example.qmovie.ui.base.BaseViewModel;
 import com.example.qmovie.util.Resource;
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;

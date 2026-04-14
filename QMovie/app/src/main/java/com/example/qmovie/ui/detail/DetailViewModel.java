@@ -5,9 +5,9 @@ import androidx.lifecycle.MutableLiveData;
 import com.example.qmovie.data.model.CastMember;
 import com.example.qmovie.data.model.Movie;
 import com.example.qmovie.data.repository.MovieRepository;
+import com.example.qmovie.rx.RxSchedulers;
 import com.example.qmovie.ui.base.BaseViewModel;
 import com.example.qmovie.util.Resource;
-import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.core.Single;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 import java.util.ArrayList;
@@ -54,7 +54,7 @@ public class DetailViewModel extends BaseViewModel {
         // Single.zip：等三个请求全部完成后合并结果，在主线程更新 LiveData
         addDisposable(Single.zip(detailSingle, castSingle, similarSingle,
                 (movie, cast, similar) -> new DetailResult(movie, cast, similar))
-                .observeOn(AndroidSchedulers.mainThread())
+                .compose(RxSchedulers.applySingleIO())
                 .subscribe(
                         result -> {
                             currentMovie = result.movie;
@@ -72,8 +72,7 @@ public class DetailViewModel extends BaseViewModel {
 
     public void checkFavoriteStatus(int movieId) {
         addDisposable(repository.isFavorited(movieId)
-                .subscribeOn(Schedulers.io())
-                .observeOn(AndroidSchedulers.mainThread())
+                .compose(RxSchedulers.applySingleIO())
                 .subscribe(
                         isFav -> isFavorited.setValue(isFav),
                         error -> {}
@@ -86,16 +85,14 @@ public class DetailViewModel extends BaseViewModel {
         Boolean fav = isFavorited.getValue();
         if (Boolean.TRUE.equals(fav)) {
             addDisposable(repository.removeFavorite(currentMovie.getId())
-                    .subscribeOn(Schedulers.io())
-                    .observeOn(AndroidSchedulers.mainThread())
+                    .compose(RxSchedulers.applyCompletableIO())
                     .subscribe(
                             () -> isFavorited.setValue(false),
                             error -> favoriteError.setValue(error.getMessage())
                     ));
         } else {
             addDisposable(repository.addFavorite(currentMovie)
-                    .subscribeOn(Schedulers.io())
-                    .observeOn(AndroidSchedulers.mainThread())
+                    .compose(RxSchedulers.applyCompletableIO())
                     .subscribe(
                             () -> isFavorited.setValue(true),
                             error -> {

@@ -4,9 +4,8 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import com.example.qmovie.data.local.entity.FavoriteMovie;
 import com.example.qmovie.data.repository.MovieRepository;
+import com.example.qmovie.rx.RxSchedulers;
 import com.example.qmovie.ui.base.BaseViewModel;
-import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
-import io.reactivex.rxjava3.schedulers.Schedulers;
 import java.util.List;
 
 public class FavoriteViewModel extends BaseViewModel {
@@ -24,8 +23,7 @@ public class FavoriteViewModel extends BaseViewModel {
 
     private void loadFavorites() {
         addDisposable(repository.getAllFavorites()
-                .subscribeOn(Schedulers.io())
-                .observeOn(AndroidSchedulers.mainThread())
+                .compose(RxSchedulers.applyFlowableIO())
                 .subscribe(list -> {
                     favorites.setValue(list);
                     isLimitReached.setValue(list.size() >= 500);
@@ -34,8 +32,7 @@ public class FavoriteViewModel extends BaseViewModel {
 
     public void removeFavorite(int movieId) {
         addDisposable(repository.removeFavorite(movieId)
-                .subscribeOn(Schedulers.io())
-                .observeOn(AndroidSchedulers.mainThread())
+                .compose(RxSchedulers.applyCompletableIO())
                 .subscribe(() -> {}, error -> {}));
     }
 }
