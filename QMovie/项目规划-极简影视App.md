@@ -60,7 +60,7 @@ graph TD
 
     Activity -->|"观察 LiveData"| ViewModel
     ViewModel -->|"调用"| Repository
-    Repository -->|"RxJava Observable"| Remote
+    Repository -->|"RxJava Single"| Remote
     Repository -->|"RxJava Flowable"| Local
 ```
 
@@ -85,12 +85,11 @@ com.example.qmovie/
     adapter/         -- 通用 RecyclerView Adapter（泛型）
   network/
     ApiClient.java   -- Retrofit 单例（单例模式）
-    ApiService.java  -- API 接口定义（返回 RxJava Observable）
+    ApiService.java  -- API 接口定义（返回 RxJava Single）
     interceptor/     -- 缓存拦截器、日志拦截器
     BaseResponse.java -- 泛型统一响应封装
   rx/
-    RxSchedulers.java -- RxJava 线程调度封装（subscribeOn/observeOn）
-    AutoDispose.java  -- 自动取消订阅工具（防止内存泄漏）
+    RxSchedulers.java -- RxJava 线程调度封装（applySingleIO/applyCompletableIO/applyFlowableIO）
   util/
     AppExecutors.java -- 线程池管理（仍保留，用于非 Rx 场景对比学习）
     Resource.java     -- 封装 Loading/Success/Error 状态（泛型）
@@ -102,7 +101,7 @@ com.example.qmovie/
 
 ### 4.1 网络层（Retrofit + RxJava + OkHttp + 泛型）
 
-- `ApiService.java`：用 Retrofit 注解定义 TMDB API，返回值为 `Observable<T>` 或 `Single<T>`
+- `ApiService.java`：用 Retrofit 注解定义 TMDB API，返回值统一使用 `Single<T>`（表示单次请求结果）
 - `ApiClient.java`：单例模式创建 Retrofit 实例，Builder 模式配置 OkHttpClient，添加 `RxJava3CallAdapterFactory`
 - `BaseResponse<T>`：泛型统一包装网络响应
 - `CacheInterceptor`：OkHttp 拦截器实现离线缓存
@@ -114,7 +113,7 @@ com.example.qmovie/
 
 | RxJava 概念 | 在哪练 | 说明 |
 |------------|--------|------|
-| `Observable` / `Single` | 网络请求返回值 | 理解冷热流、Single 表示单次结果 |
+| `Single` | 网络请求返回值 | 所有 API 接口统一返回 Single（单次结果，比 Observable 更语义化） |
 | `subscribeOn` / `observeOn` | 所有异步操作 | IO 线程请求，主线程更新 UI |
 | `map` / `flatMap` | Repository 数据转换 | 将网络模型转为 UI 模型 |
 | `zip` | 详情页并行请求 | 合并多个请求的结果 |
@@ -124,14 +123,16 @@ com.example.qmovie/
 | `Flowable` | Room 数据库观察 | 支持背压的数据流 |
 | `Completable` | 收藏写入操作 | 无返回值的异步操作 |
 | `CompositeDisposable` | 生命周期管理 | onDestroy 统一取消订阅，防止内存泄漏 |
-| `doOnSubscribe` / `doFinally` | Loading 状态 | 请求开始显示加载，结束隐藏加载 |
-| 错误处理 `onErrorReturn` / `retry` | 全局错误处理 | 网络异常重试、降级处理 |
+| `Resource<T>` 状态管理 | Loading 状态 | 订阅前手动 `setValue(Resource.loading())`，回调中设 success/error |
+| 错误处理 `onErrorReturnItem` | 详情页降级处理 | 演员/相似影片请求失败时返回空列表，不影响主详情展示 |
+| `flatMapCompletable` | 收藏写入 | Single 结果转 Completable 后续操作（如上限判断后插入） |
+| `Maybe` + `defaultIfEmpty` | 收藏状态查询 | 数据库无记录时 Maybe 为空，兜底返回 false |
 
 ### 4.3 MVVM 架构（ViewModel + LiveData + RxJava + Repository）
 
 - 每个页面对应一个 ViewModel，内部用 RxJava 处理异步逻辑，通过 `LiveData<Resource<T>>` 暴露给 UI
 - `Resource<T>` 用泛型封装三种状态：Loading / Success / Error
-- Repository 返回 RxJava 类型（`Observable` / `Single` / `Flowable`），ViewModel 订阅后转为 LiveData
+- Repository 返回 RxJava 类型（`Single` / `Flowable` / `Completable`），ViewModel 通过 `.compose(RxSchedulers)` 调度线程后转为 LiveData
 - Fragment/Activity 仅观察 LiveData，不直接接触 RxJava（保持 UI 层简洁）
 
 > RxJava 和 LiveData 的分工：RxJava 负责**数据处理管道**（线程切换、转换、合并、防抖），LiveData 负责**生命周期安全的 UI 通知**。
@@ -139,7 +140,7 @@ com.example.qmovie/
 ### 4.4 多线程与线程池
 
 - `AppExecutors.java`：统一线程池（保留，用于与 RxJava 对比学习）
-- `RxSchedulers.java`：封装 `Schedulers.io()` 和 `AndroidSchedulers.mainThread()` 的通用调度
+- `RxSchedulers.java`：通过 `SingleTransformer` / `CompletableTransformer` / `FlowableTransformer` 封装线程调度，配合 `.compose()` 使用
 - 搜索防抖：RxJava `debounce(300, TimeUnit.MILLISECONDS)` 替代 Handler.postDelayed
 - 详情页：RxJava `zip()` 并行请求影片详情 + 演员 + 相似影片
 
@@ -167,7 +168,7 @@ com.example.qmovie/
 | 模式 | 用在哪 |
 |------|--------|
 | 单例 | ApiClient、AppExecutors、Room Database |
-| 观察者 | RxJava Observable 订阅、LiveData 通知 UI |
+| 观察者 | RxJava Single/Flowable 订阅、LiveData 通知 UI |
 | Builder | OkHttpClient.Builder、Retrofit.Builder、AlertDialog |
 | 工厂 | Fragment 工厂方法 newInstance() |
 | 适配器 | RecyclerView.Adapter |
@@ -202,7 +203,7 @@ com.example.qmovie/
 | Gson | JSON 解析 | Retrofit Converter |
 | **RxJava 3** | 响应式异步编程 | 核心练习点：线程调度、数据流处理、防抖、并行请求 |
 | **RxAndroid** | RxJava 的 Android 扩展 | 提供 `AndroidSchedulers.mainThread()` |
-| **Retrofit RxJava3 Adapter** | Retrofit + RxJava 桥接 | 让 Retrofit 接口返回 Observable/Single |
+| **Retrofit RxJava3 Adapter** | Retrofit + RxJava 桥接 | 让 Retrofit 接口返回 Single/Completable 等 RxJava 类型 |
 | Glide | 图片加载 | 海报图片（一行代码搞定，不是练习重点） |
 | Room + RxRoom | 本地数据库 | 收藏功能，DAO 返回 Flowable/Completable |
 | SwipeRefreshLayout | 下拉刷新 | 首页刷新（一个控件搞定） |
@@ -266,7 +267,7 @@ graph LR
 - `ApiKeyInterceptor`：统一注入 api_key 参数
 - `CacheInterceptor`：离线缓存拦截器
 - `BaseResponse<T>`：泛型统一响应封装
-- `RxSchedulers.java`：封装 `subscribeOn(io) + observeOn(main)` 的通用调度方法
+- `RxSchedulers.java`：通过 Transformer 封装 `subscribeOn(io) + observeOn(main)`，支持 Single/Completable/Flowable 三种类型，ViewModel 中通过 `.compose()` 一行完成线程调度
 - 数据模型类：MovieResponse、Movie、Cast、CreditResponse 等
 
 ### 阶段 3：基础架构
@@ -277,23 +278,23 @@ graph LR
 
 ### 阶段 4：首页（RxJava 基础用法）
 - `MovieRepository`：返回 `Single<List<Movie>>`（网络请求 + 缓存策略）
-- `HomeViewModel`：订阅 RxJava Single，用 `map` 转换数据，用 `doOnSubscribe/doFinally` 控制 Loading 状态，结果写入 LiveData
+- `HomeViewModel`：订阅 RxJava Single，用 `map` 转换数据，用 `Resource<T>` 管理 Loading/Success/Error 状态，结果写入 LiveData
 - `HomeFragment`：观察 LiveData，展示 RecyclerView
 - 下拉刷新（SwipeRefreshLayout）+ 上拉加载更多（分页）
 - **练习重点**：`Single` / `subscribeOn` / `observeOn` / `map` / `CompositeDisposable`
 
 ### 阶段 5：搜索页（RxJava 进阶操作符）
 - `SearchViewModel`：搜索逻辑
-- `SearchFragment`：用 RxJava 将 EditText 的文本变化转为 Observable（`PublishSubject` 或 RxBinding）
-- `debounce(300ms)` 防抖 + `filter` 过滤空字符串 + `distinctUntilChanged` 避免重复请求 + `switchMap` 取消旧请求发起新请求
-- Stream API 对搜索结果二次过滤/排序
-- **练习重点**：`debounce` / `filter` / `distinctUntilChanged` / `switchMap` / `flatMap` vs `switchMap` 区别
+- `SearchFragment`：用 RxJava `PublishSubject` 将 EditText 的文本变化转为响应式数据流
+- `debounce(300ms)` 防抖 + `filter` 过滤空字符串 + `distinctUntilChanged` 避免重复请求 + `switchMapSingle` 取消旧请求发起新请求
+- **练习重点**：`PublishSubject` / `debounce` / `filter` / `distinctUntilChanged` / `switchMapSingle`
 
 ### 阶段 6：详情页（RxJava 并行请求）
 - `DetailViewModel`：用 `Single.zip()` 并行发起 3 个请求（详情 + 演员 + 相似影片），合并结果
-- 错误处理：`onErrorReturn` 降级处理（某个请求失败不影响整体）
-- `DetailActivity`：ScrollView 布局 + 横向演员列表 + 收藏按钮
-- **练习重点**：`zip` 并行合并 / `onErrorReturn` / `retry`
+- 错误处理：`onErrorReturnItem` 降级处理（演员/相似影片失败返回空列表，不影响主详情）
+- 收藏操作：`Completable` 异步写入 + `flatMapCompletable` 上限判断
+- `DetailActivity`：ScrollView 布局 + 横向演员列表 + Toolbar 收藏按钮
+- **练习重点**：`zip` 并行合并 / `onErrorReturnItem` / `Completable` + `compose`
 
 ### 阶段 7：收藏页（RxJava + Room）
 - Room 数据库：MovieDatabase + MovieDao + FavoriteMovie Entity
