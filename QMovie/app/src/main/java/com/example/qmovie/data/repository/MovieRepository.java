@@ -31,6 +31,12 @@ public class MovieRepository {
         favoriteDao = QMovieDatabase.getInstance().favoriteMovieDao();
     }
 
+    /** 测试专用：允许注入 mock 依赖 */
+    MovieRepository(ApiService apiService, FavoriteMovieDao favoriteDao) {
+        this.apiService = apiService;
+        this.favoriteDao = favoriteDao;
+    }
+
     public static MovieRepository getInstance() {
         if (instance == null) {
             synchronized (MovieRepository.class) {

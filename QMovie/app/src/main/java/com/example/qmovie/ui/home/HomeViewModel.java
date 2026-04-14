@@ -16,7 +16,16 @@ import java.util.List;
  */
 public class HomeViewModel extends BaseViewModel {
 
-    private final MovieRepository repository = MovieRepository.getInstance();
+    private final MovieRepository repository;
+
+    public HomeViewModel() {
+        this.repository = MovieRepository.getInstance();
+    }
+
+    /** 测试专用：允许注入 mock Repository */
+    HomeViewModel(MovieRepository repository) {
+        this.repository = repository;
+    }
     private final MutableLiveData<Resource<List<Movie>>> moviesLiveData = new MutableLiveData<>();
     private final MutableLiveData<Boolean> loadingMore = new MutableLiveData<>(false);
 

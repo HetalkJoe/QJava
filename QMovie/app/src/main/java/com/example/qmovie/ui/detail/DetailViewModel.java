@@ -19,7 +19,16 @@ import java.util.List;
  */
 public class DetailViewModel extends BaseViewModel {
 
-    private final MovieRepository repository = MovieRepository.getInstance();
+    private final MovieRepository repository;
+
+    public DetailViewModel() {
+        this.repository = MovieRepository.getInstance();
+    }
+
+    /** 测试专用 */
+    DetailViewModel(MovieRepository repository) {
+        this.repository = repository;
+    }
     private final MutableLiveData<Resource<Movie>> movieDetail = new MutableLiveData<>();
     private final MutableLiveData<List<CastMember>> castList = new MutableLiveData<>();
     private final MutableLiveData<List<Movie>> similarMovies = new MutableLiveData<>();

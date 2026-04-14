@@ -20,12 +20,19 @@ import java.util.concurrent.TimeUnit;
  */
 public class SearchViewModel extends BaseViewModel {
 
-    private final MovieRepository repository = MovieRepository.getInstance();
+    private final MovieRepository repository;
     private final PublishSubject<String> searchSubject = PublishSubject.create();
     private final MutableLiveData<Resource<List<Movie>>> searchResults = new MutableLiveData<>();
     private final MutableLiveData<Boolean> isInitialState = new MutableLiveData<>(true);
 
     public SearchViewModel() {
+        this.repository = MovieRepository.getInstance();
+        setupSearchPipeline();
+    }
+
+    /** 测试专用 */
+    SearchViewModel(MovieRepository repository) {
+        this.repository = repository;
         setupSearchPipeline();
     }
 
@@ -52,21 +59,17 @@ public class SearchViewModel extends BaseViewModel {
                 .debounce(300, TimeUnit.MILLISECONDS)          // 300ms 内无新输入才发起请求
                 .filter(query -> {
                     if (query.trim().isEmpty()) {
-                        // 输入为空时回到初始状态，在主线程更新 LiveData
-                        new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
-                            isInitialState.setValue(true);
-                            searchResults.setValue(null);
-                        });
+                        // 输入为空时回到初始状态，postValue 线程安全
+                        isInitialState.postValue(true);
+                        searchResults.postValue(null);
                         return false;
                     }
                     return true;
                 })
                 .distinctUntilChanged()                        // 内容没变就不重复搜索
                 .switchMapSingle(query -> {                    // switchMap 自动取消上一个搜索请求
-                    new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
-                        isInitialState.setValue(false);
-                        searchResults.setValue(Resource.loading());
-                    });
+                    isInitialState.postValue(false);
+                    searchResults.postValue(Resource.loading());
                     return repository.searchMovies(query, 1)
                             .subscribeOn(Schedulers.io());
                 })
